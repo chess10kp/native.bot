@@ -1,0 +1,26 @@
+services:
+  assistant:
+    build: .
+    init: true
+    user: "${BOT_UID:-1000}:${BOT_GID:-1000}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - type: bind
+        source: ${BOT_DIR:?Set BOT_DIR to the bot definition folder}
+        target: /bot
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${BOT_STATE:?Set BOT_STATE to the private owner directory}
+        target: /data
+        bind: { create_host_path: false }
+    environment:
+      - MODEL_BASE_URL
+      - MODEL_ID
+      - MODEL_API_KEY
+      - TELEGRAM_BOT_TOKEN
+      - DISCORD_BOT_TOKEN
+      - BRAVE_API_KEY

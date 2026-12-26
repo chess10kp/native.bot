@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot dashboard</title>
+<link rel="icon" href="data:,">
+<style nonce="__NONCE__">
+:root { color-scheme: light dark; --bg: #f6f5f2; --card: #fff; --ink: #1c1d22; --dim: #5c5f6b; --line: #d9d7d0; --accent: #3446c4; --on-accent: #fff; --bad: #a8262b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121317; --card: #1b1d23; --ink: #ecedf1; --dim: #a5a9b6; --line: #343741; --accent: #9aa8ff; --on-accent: #10122a; --bad: #ff9a9d; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+.wrap { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; padding-top: 1.5rem; }
+h1 { margin: 0; font-size: 1.6rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+.dim { color: var(--dim); font-size: .9rem; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: .5rem; background: var(--card); padding: .5rem; z-index: 1; }
+[role=tablist] { display: flex; flex-wrap: wrap; gap: .25rem; margin: 1rem 0; border-bottom: 1px solid var(--line); }
+[role=tab] { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--dim); }
+[role=tab][aria-selected=true] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
+.badge { display: inline-block; min-width: 1.4em; margin-left: .35rem; border-radius: 1em; background: var(--accent); color: var(--on-accent); font-size: .8rem; }
+[role=tabpanel] { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: 1.25rem; margin-bottom: 2rem; }
+button, textarea { font: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: var(--ink); padding: .45rem .9rem; min-height: 2.5rem; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+label { display: block; font-weight: 600; margin-bottom: .25rem; }
+textarea { width: 100%; padding: .6rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--ink); resize: vertical; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+ul { list-style: none; margin: 0 0 1rem; padding: 0; }
+li { border-bottom: 1px solid var(--line); padding: .75rem 0; }
+li.item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.text, pre { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+pre { margin: .5rem 0; padding: .6rem; background: var(--bg); border-radius: .5rem; font-size: .85rem; max-height: 20rem; overflow: auto; }
+#history { max-height: 55vh; overflow: auto; }
+#history li.user .role { color: var(--accent); }
+.role { font-weight: 600; text-transform: capitalize; }
+.toggle { display: flex; align-items: center; gap: .6rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.toggle input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--accent); }
+#status { position: sticky; bottom: 0; margin: 0; padding: .6rem 1rem; background: var(--card); border-top: 1px solid var(--line); }
+#status:empty { padding: 0; border: 0; }
+#status.error { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header>
+  <h1 id="name">Bot dashboard</h1>
+  <span class="dim" id="model"></span>
+</header>
+
+<main id="main" tabindex="-1">
+<p id="locked" hidden>This page needs the access link. Open the <strong>Dashboard:</strong> URL most recently printed in the bot's console.</p>
+<div id="app" hidden>
+<div role="tablist" aria-label="Dashboard sections">
+  <button role="tab" id="tab-chat" aria-controls="panel-chat">Chat</button>
+  <button role="tab" id="tab-instructions" aria-controls="panel-instructions">Instructions</button>
+  <button role="tab" id="tab-memory" aria-controls="panel-memory">Memory</button>
+  <button role="tab" id="tab-skills" aria-controls="panel-skills">Skills</button>
+  <button role="tab" id="tab-routines" aria-controls="panel-routines">Routines</button>
+  <button role="tab" id="tab-approvals" aria-controls="panel-approvals">Approvals<span class="badge" id="count" hidden></span></button>
+</div>
+
+<section role="tabpanel" id="panel-chat" aria-labelledby="tab-chat">
+  <h2>Conversation</h2>
+  <ul id="history" tabindex="0" aria-label="Conversation history"></ul>
+  <form id="chat-form">
+    <label for="chat">Message</label>
+    <textarea id="chat" rows="3" required aria-describedby="chat-hint"></textarea>
+    <div class="row"><button class="primary">Send</button><span class="dim" id="chat-hint">Ctrl or ⌘ + Enter sends.</span></div>
+  </form>
+</section>
+
+<section role="tabpanel" id="panel-instructions" aria-labelledby="tab-instructions">
+  <h2>Instructions</h2>
+  <form id="instructions-form">
+    <label for="instructions">How the bot should behave</label>
+    <textarea id="instructions" rows="16" aria-describedby="dirty"></textarea>
+    <div class="row">
+      <button class="primary" id="save">Save</button>
+      <button type="button" id="revert">Discard changes</button>
+      <span class="dim" id="dirty"></span>
+    </div>
+  </form>
+</section>
+
+<section role="tabpanel" id="panel-memory" aria-labelledby="tab-memory">
+  <h2>Memory</h2>
+  <ul id="memories"></ul>
+  <form id="remember-form">
+    <label for="remember">Something to remember</label>
+    <textarea id="remember" rows="2" required></textarea>
+    <div class="row"><button class="primary">Remember</button></div>
+  </form>
+</section>
+
+<section role="tabpanel" id="panel-skills" aria-labelledby="tab-skills">
+  <h2>Skills</h2>
+  <ul id="skills"></ul>
+</section>
+
+<section role="tabpanel" id="panel-routines" aria-labelledby="tab-routines">
+  <h2>Routines</h2>
+  <ul id="routines"></ul>
+</section>
+
+<section role="tabpanel" id="panel-approvals" aria-labelledby="tab-approvals">
+  <h2>Pending approvals</h2>
+  <ul id="approvals"></ul>
+  <div id="results-box" hidden>
+    <h2>Results from this visit</h2>
+    <ul id="results"></ul>
+  </div>
+</section>
+</div>
+</main>
+</div>
+<p id="status" role="status"></p>
+
+<script nonce="__NONCE__">
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fragment = new URLSearchParams(location.hash.slice(1)).get("token");
+if (fragment) {
+  sessionStorage.setItem("token", fragment);
+  history.replaceState(null, "", location.pathname);
+}
+addEventListener("hashchange", () => { if (location.hash.startsWith("#token=")) location.reload(); });
+let token = sessionStorage.getItem("token");
+
+// All bot-provided strings go through textContent or value; never parsed as HTML.
+function el(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function say(message, error) {
+  $("status").textContent = message;
+  $("status").className = error ? "error" : "";
+}
+
+function lock() {
+  token = null;
+  sessionStorage.removeItem("token");
+  $("app").hidden = true;
+  $("locked").hidden = false;
+}
+
+async function api(path, body) {
+  const headers = { Authorization: "Bearer " + token };
+  if (body) headers["Content-Type"] = "application/json";
+  const response = await fetch(path, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body) });
+  const value = await response.json();
+  if (response.status === 401) lock();
+  if (!response.ok) throw new Error(value.error || "Request failed (" + response.status + ")");
+  return value;
+}
+
+const rendered = {};
+// Rebuild a section only when its data changed, so polling keeps focus and open drafts.
+function changed(key, value) {
+  const json = JSON.stringify(value);
+  if (rendered[key] === json) return false;
+  rendered[key] = json;
+  return true;
+}
+
+function list(id, items, empty, row) {
+  if (!changed(id, items)) return;
+  const node = $(id);
+  const focused = node.contains(document.activeElement) ? document.activeElement.dataset.key : undefined;
+  const open = new Set([...node.querySelectorAll("details[open]")].map((d) => d.dataset.name));
+  node.replaceChildren(...(items.length ? items.map(row) : [el("li", { className: "dim", textContent: empty })]));
+  for (const details of node.querySelectorAll("details")) details.open = open.has(details.dataset.name);
+  if (focused !== undefined) [...node.querySelectorAll("[data-key]")].find((n) => n.dataset.key === focused)?.focus();
+}
+
+function button(label, key, onclick, className, description) {
+  const node = el("button", { type: "button", textContent: label, className: className || "" });
+  node.dataset.key = key;
+  if (description) node.setAttribute("aria-label", description);
+  node.addEventListener("click", () => onclick(node));
+  return node;
+}
+
+function toggle(op, item) {
+  const box = el("input", { type: "checkbox", checked: item.enabled });
+  box.dataset.key = item.name;
+  box.addEventListener("change", async () => {
+    const enabled = box.checked;
+    const ok = await act(op, { name: item.name, enabled: String(enabled) }, [box], item.name + (enabled ? " enabled" : " disabled"));
+    if (!ok) box.checked = !enabled;
+  });
+  return el("label", { className: "toggle" }, box, el("span", { textContent: item.name }));
+}
+
+let saved = "";
+function editorState() {
+  const dirty = $("instructions").value !== saved;
+  $("save").disabled = $("revert").disabled = !dirty;
+  $("dirty").textContent = dirty ? "Unsaved changes" : "";
+}
+
+function render(state) {
+  $("name").textContent = state.name;
+  document.title = state.name + " · dashboard";
+  $("model").textContent = "Model: " + state.model;
+
+  if (state.instructions !== saved) {
+    const clean = $("instructions").value === saved;
+    saved = state.instructions;
+    if (clean) $("instructions").value = saved;
+  }
+  editorState();
+
+  const log = $("history");
+  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  list("history", state.history, "No messages yet.", (m) =>
+    el("li", { className: m.role === "user" ? "user" : "" },
+      el("div", { className: "role", textContent: m.role }),
+      el("div", { className: "text", textContent: m.text })));
+  if (atEnd) log.scrollTop = log.scrollHeight;
+
+  list("memories", state.memories, "Nothing remembered yet.", (m) =>
+    el("li", { className: "item" },
+      el("span", { className: "text", textContent: m.body }),
+      button("Forget", String(m.id), (b) => {
+        if (confirm("Forget this memory?\n\n" + m.body)) act("forget", { id: String(m.id) }, [b], "Memory forgotten");
+      }, "danger", "Forget: " + m.body)));
+
+  list("skills", state.skills, "No skills installed.", (s) => el("li", {}, toggle("skill", s)));
+
+  list("routines", state.routines, "No routines configured.", (r) => {
+    const details = el("details", {},
+      el("summary", { textContent: "Drafts (" + r.drafts.length + ")" }),
+      ...(r.drafts.length ? r.drafts.map((d) => el("pre", { textContent: d })) : [el("p", { className: "dim", textContent: "No drafts yet." })]));
+    details.dataset.name = r.name;
+    return el("li", {}, toggle("routine", r), details);
+  });
+
+  list("approvals", state.approvals, "Nothing is waiting for approval.", (a) => {
+    const buttons = [];
+    const decide = (op, done) => async () => {
+      await act(op, { id: a.id }, buttons, done, (result) => {
+        $("results-box").hidden = false;
+        $("results").prepend(el("li", {},
+          el("div", { className: "role", textContent: a.tool + " · " + done.toLowerCase() }),
+          el("pre", { textContent: format(result), tabIndex: 0 })));
+      });
+    };
+    buttons.push(
+      button("Approve", a.id + ":approve", decide("approve", "Approved"), "primary", "Approve " + a.tool),
+      button("Deny", a.id + ":deny", decide("deny", "Denied"), "danger", "Deny " + a.tool));
+    return el("li", {},
+      el("div", { className: "role", textContent: a.tool }),
+      el("pre", { textContent: format(a.args), tabIndex: 0 }),
+      el("div", { className: "row" }, ...buttons));
+  });
+  $("count").hidden = !state.approvals.length;
+  $("count").textContent = state.approvals.length;
+}
+
+function format(value) {
+  return typeof value === "string" ? value : JSON.stringify(value, null, 2) ?? "";
+}
+
+let requested = 0;
+let applied = 0;
+async function refresh() {
+  const sequence = ++requested;
+  const state = await api("/api/snapshot");
+  if (sequence < applied) return;
+  applied = sequence;
+  $("app").hidden = false;
+  render(state);
+}
+
+async function act(op, data, controls, done, onResult) {
+  for (const c of controls) c.disabled = true;
+  say(op === "chat" ? "Waiting for a reply…" : "Working…");
+  let ok = false;
+  try {
+    const { result } = await api("/api/action", { op, data });
+    ok = true;
+    onResult?.(result);
+    say(done);
+  } catch (error) {
+    say(error.message, true);
+  }
+  for (const c of controls) c.disabled = false;
+  // A failed action may still have changed state, so always reload.
+  if (token) await refresh().catch((error) => say(error.message, true));
+  return ok;
+}
+
+function submit(id, op, done) {
+  const form = $(id + "-form");
+  const input = $(id);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const send = form.querySelector("button");
+    const text = input.value;
+    if (send.disabled || (op !== "instructions" && !text.trim())) return;
+    await act(op, { text }, [send], done, () => {
+      if (op === "instructions") saved = text;
+      else if (input.value === text) input.value = "";
+    });
+    if (op === "instructions") editorState();
+  });
+}
+submit("chat", "chat", "Reply received");
+submit("instructions", "instructions", "Instructions saved");
+submit("remember", "remember", "Remembered");
+
+$("chat").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    $("chat-form").requestSubmit();
+  }
+});
+$("instructions").addEventListener("input", editorState);
+$("revert").addEventListener("click", () => { $("instructions").value = saved; editorState(); });
+addEventListener("beforeunload", (event) => { if ($("instructions").value !== saved) event.preventDefault(); });
+
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function select(tab) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = !on;
+  }
+  if (tab.id === "tab-chat") $("history").scrollTop = $("history").scrollHeight;
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => select(tab));
+  tab.addEventListener("keydown", (event) => {
+    const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const target = tabs[(next + tabs.length) % tabs.length];
+    select(target);
+    target.focus();
+  });
+});
+select(tabs[0]);
+
+async function poll() {
+  if (!token) return;
+  if (!document.hidden) {
+    try {
+      await refresh();
+    } catch (error) {
+      say(error.message, true);
+    }
+  }
+  setTimeout(poll, 5000);
+}
+if (token) poll();
+else lock();
+</script>
+</body>
+</html>

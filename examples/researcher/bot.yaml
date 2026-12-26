@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "Researcher",
+  "skills": [
+    {
+      "name": "source-brief",
+      "description": "Summarize supplied sources into a short brief"
+    },
+    {
+      "name": "claim-check",
+      "description": "Test a claim against supplied evidence"
+    }
+  ],
+  "routines": [
+    {
+      "name": "weekly-questions",
+      "everyMinutes": 10080
+    }
+  ],
+  "examples": [
+    "example-1"
+  ]
+}

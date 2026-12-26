@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "Startup founder",
+  "skills": [
+    {
+      "name": "experiment",
+      "description": "Design a small test of an assumption"
+    },
+    {
+      "name": "interview-questions",
+      "description": "Write customer interview questions"
+    }
+  ],
+  "routines": [
+    {
+      "name": "weekly-review",
+      "everyMinutes": 10080
+    }
+  ],
+  "examples": [
+    "example-1"
+  ]
+}

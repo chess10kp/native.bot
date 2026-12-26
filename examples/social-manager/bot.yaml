@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "Social manager",
+  "skills": [
+    {
+      "name": "draft-post",
+      "description": "Draft a post from notes"
+    },
+    {
+      "name": "reply-triage",
+      "description": "Sort pasted comments and draft replies"
+    }
+  ],
+  "routines": [
+    {
+      "name": "weekly-ideas",
+      "everyMinutes": 10080
+    }
+  ],
+  "examples": [
+    "example-1"
+  ]
+}

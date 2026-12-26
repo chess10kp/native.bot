@@ -1,0 +1,18 @@
+{
+  "name": "native.bot",
+  "version": "0.1.0",
+  "description": "Self-hosted assistants with portable bot definitions and private local state",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24.12" },
+  "bin": { "nativebot": "dist/cli.js" },
+  "files": ["dist", "examples", "docs/*.md"],
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node src/cli.ts start",
+    "check": "tsc -p .",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/dashboard.html','dist/dashboard.html')\"",
+    "prepack": "npm run build"
+  },
+  "devDependencies": { "@types/node": "^24.10.0", "typescript": "~5.9.3" }
+}

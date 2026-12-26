@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "Personal assistant",
+  "skills": [
+    {
+      "name": "daily-plan",
+      "description": "Turn a list of tasks into a plan for the day"
+    },
+    {
+      "name": "reply-draft",
+      "description": "Draft a reply to a pasted message"
+    }
+  ],
+  "routines": [
+    {
+      "name": "morning-plan",
+      "everyMinutes": 1440
+    }
+  ],
+  "examples": [
+    "example-1"
+  ]
+}

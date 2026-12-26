@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "Code reviewer",
+  "skills": [
+    {
+      "name": "review-diff",
+      "description": "Review a diff and rank findings"
+    },
+    {
+      "name": "test-cases",
+      "description": "Suggest tests for a change"
+    }
+  ],
+  "routines": [],
+  "examples": [
+    "example-1"
+  ]
+}
