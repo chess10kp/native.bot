@@ -185,6 +185,9 @@ test("private and deleted parent or quote stay out of a public prompt", async ()
   const store = new Store(":memory:");
   store.upsertPost(post("secret", "PRIVATE-TEXT", { audience: "private" }));
   store.upsertPost(post("removed", "DELETED-TEXT", { status: "deleted" }));
+  store.upsertPost(post("visible", "PUBLIC-QUOTE"));
+  const visible = await ask(store, "@bot explain", { quotes: ["visible"] });
+  assert.match(visible.seen, /PUBLIC-QUOTE/);
   for (const hidden of ["secret", "removed"]) {
     const r = await ask(store, "@bot explain", {
       parent: hidden, quotes: [hidden], replies: [call("read_reference", { ref_id: hidden })],

@@ -237,7 +237,8 @@ export class Store {
 
   referencesOf(scope: string, sourceId: string): ReferenceEdge[] {
     return this.db.prepare(
-      "SELECT * FROM ref_edges WHERE scope = ? AND source_id = ?",
+      `SELECT scope, source_id AS sourceId, kind, target_id AS targetId,
+              source_revision AS sourceRevision FROM ref_edges WHERE scope = ? AND source_id = ?`,
     ).all(scope, sourceId) as unknown as ReferenceEdge[];
   }
 
