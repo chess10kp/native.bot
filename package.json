@@ -6,9 +6,9 @@
   "type": "module",
   "engines": { "node": ">=24.12" },
   "bin": { "nativebot": "dist/cli.js" },
-  "files": ["dist", "examples", "docs/*.md"],
+  "files": ["dist", "examples", "docs/channels.md", "docs/dashboard.md", "docs/templates.md", "docs/tools.md", "CONTRIBUTING.md"],
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.ts\"",
     "start": "node src/cli.ts start",
     "check": "tsc -p .",
     "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/dashboard.html','dist/dashboard.html')\"",
